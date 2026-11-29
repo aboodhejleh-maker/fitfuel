@@ -1,7 +1,7 @@
 /* הצהרת נגישות. פתוחה לכולם, גם בלי התחברות. */
 (function () {
-  // פרטי הקשר לפניות בנושא נגישות. חובה למלא לפני שהאפליקציה עולה לאוויר.
-  var CONTACT = { name: '', email: '' };
+  // פרטי הקשר לפניות בנושא נגישות
+  var CONTACT = { name: 'זכי מגדלאווי', email: 'majd.zaki.abood@gmail.com' };
   var UPDATED = '29.11.2026';
 
   function block(title, inner) {
