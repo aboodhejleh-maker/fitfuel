@@ -121,7 +121,7 @@
         '</div>' +
         '<div class="grid grid-cols-12 gap-3 items-center z-10">' +
           '<div class="col-span-5 flex items-center justify-center relative">' +
-            '<svg class="w-32 h-32 -rotate-90" viewBox="0 0 120 120" role="img" aria-label="התקדמות יומית">' +
+            '<svg class="w-32 h-32 -rotate-90" viewBox="0 0 120 120" role="img" aria-label="התקדמות יומית: ' + kcalPct + '% מיעד הקלוריות">' +
               ring(50, 8, '#4edea3', kcalPct, kcalPct >= 100) +
               ring(38, 8, '#ffb690', UI.pct(t.protein, gl.protein)) +
               ring(26, 7, '#f59e0b', UI.pct(t.carbs, gl.carbs)) +

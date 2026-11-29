@@ -57,19 +57,21 @@ tailwind.config = {
 </head>
 <body class="bg-surface font-body-md text-body-md text-on-surface">
 
+<button type="button" id="skip-link" class="skip-link">דילוג לתוכן הראשי</button>
+
 <header id="hdr" class="fixed top-0 inset-x-0 z-50 bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.25)] pt-safe"></header>
 
-<main id="app" class="relative w-full max-w-md mx-auto px-margin pt-20 pb-28 min-h-screen"></main>
+<main id="app" tabindex="-1" class="relative w-full max-w-md mx-auto px-margin pt-20 pb-28 min-h-screen"></main>
 
-<nav id="nav" class="fixed bottom-0 inset-x-0 z-50 pb-safe bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_-4px_20px_rgba(0,0,0,0.45)]" hidden>
+<nav id="nav" aria-label="ניווט ראשי" class="fixed bottom-0 inset-x-0 z-50 pb-safe bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_-4px_20px_rgba(0,0,0,0.45)]" hidden>
   <div class="grid grid-cols-4 items-center h-16 max-w-md mx-auto px-space-xs">
-    <a data-nav="dashboard" href="#/dashboard" class="nav-item"><span class="material-symbols-outlined text-2xl">monitoring</span><span class="font-label-macro text-label-macro mt-0.5">מעקב יומי</span></a>
-    <a data-nav="meals" href="#/meals" class="nav-item"><span class="material-symbols-outlined text-2xl">restaurant_menu</span><span class="font-label-macro text-label-macro mt-0.5">ארוחות</span></a>
-    <a data-nav="log" href="#/log" class="flex flex-col items-center justify-center -mt-5 min-h-[44px] group" aria-label="תיעוד ארוחה">
-      <div class="w-12 h-12 rounded-full bg-primary flex items-center justify-center text-on-primary shadow-[0_4px_16px_rgba(78,222,163,0.4)] group-active:scale-95 transition-transform duration-150"><span class="material-symbols-outlined text-2xl">add</span></div>
+    <a data-nav="dashboard" href="#/dashboard" class="nav-item"><span aria-hidden="true" class="material-symbols-outlined text-2xl">monitoring</span><span class="font-label-macro text-label-macro mt-0.5">מעקב יומי</span></a>
+    <a data-nav="meals" href="#/meals" class="nav-item"><span aria-hidden="true" class="material-symbols-outlined text-2xl">restaurant_menu</span><span class="font-label-macro text-label-macro mt-0.5">ארוחות</span></a>
+    <a data-nav="log" href="#/log" class="flex flex-col items-center justify-center -mt-5 min-h-[44px] group" aria-label="הוספה: תיעוד ארוחה">
+      <div class="w-12 h-12 rounded-full bg-primary flex items-center justify-center text-on-primary shadow-[0_4px_16px_rgba(78,222,163,0.4)] group-active:scale-95 transition-transform duration-150"><span aria-hidden="true" class="material-symbols-outlined text-2xl">add</span></div>
       <span class="font-label-macro text-label-macro text-primary mt-1">הוספה</span>
     </a>
-    <a data-nav="profile" href="#/profile" class="nav-item"><span class="material-symbols-outlined text-2xl">person</span><span class="font-label-macro text-label-macro mt-0.5">יעדים ופרופיל</span></a>
+    <a data-nav="profile" href="#/profile" class="nav-item"><span aria-hidden="true" class="material-symbols-outlined text-2xl">person</span><span class="font-label-macro text-label-macro mt-0.5">יעדים ופרופיל</span></a>
   </div>
 </nav>
 
@@ -89,6 +91,7 @@ tailwind.config = {
 <script src="js/views/mealDetail.js"></script>
 <script src="js/views/quickLog.js"></script>
 <script src="js/views/profile.js"></script>
+<script src="js/views/accessibility.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

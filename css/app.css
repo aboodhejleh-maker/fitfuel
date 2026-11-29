@@ -63,3 +63,28 @@ input[type='number'] { -moz-appearance: textfield; }
 @media (prefers-reduced-motion: reduce) {
   * { transition-duration: 0ms !important; animation: none !important; }
 }
+
+/* ---- נגישות ---- */
+
+/* סימון ברור של הרכיב שבמיקוד בניווט מקלדת */
+:focus-visible {
+  outline: 3px solid #4edea3 !important;
+  outline-offset: 2px !important;
+}
+main:focus { outline: none !important; }
+
+/* קישור דילוג: מוסתר עד שמגיעים אליו ב-Tab */
+.skip-link {
+  position: fixed;
+  top: 8px;
+  right: 8px;
+  z-index: 100;
+  min-height: 44px;
+  padding: 0.6rem 1rem;
+  border-radius: 9999px;
+  background: #4edea3;
+  color: #003824;
+  font-weight: 700;
+  transform: translateY(-200%);
+}
+.skip-link:focus { transform: translateY(0); }

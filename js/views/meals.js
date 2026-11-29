@@ -32,7 +32,7 @@
           '<div class="flex items-center gap-2.5 min-w-0">' +
             '<div class="w-11 h-11 rounded-lg bg-primary/15 text-primary flex items-center justify-center flex-shrink-0">' + UI.icon(m.icon, 'text-2xl') + '</div>' +
             '<div class="flex flex-col min-w-0"><span class="font-headline-sm text-body-lg text-on-surface font-bold leading-snug">' + UI.esc(m.name) +
-              (fav ? ' ' + UI.icon('favorite', 'text-sm text-secondary align-middle', true) : '') + '</span>' +
+              (fav ? ' ' + UI.icon('favorite', 'text-sm text-secondary align-middle', true) + '<span class="sr-only">(מועדפת)</span>' : '') + '</span>' +
             '<span class="font-label-badge text-label-badge text-on-surface-variant font-normal">' + UI.esc(m.desc) + '</span></div>' +
           '</div>' +
           '<span class="bg-primary-container/20 text-primary font-label-badge text-label-badge px-2 py-1 rounded-lg font-bold flex-shrink-0">' + UI.nis(m.cost) + '</span>' +
