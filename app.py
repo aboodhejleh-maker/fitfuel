@@ -3,7 +3,7 @@ import json
 import math
 import os
 import re
-from datetime import timedelta
+from datetime import date as Date, datetime, timedelta, timezone
 from functools import wraps
 
 from flask import Flask, g, jsonify, request, send_from_directory, session
@@ -221,10 +221,41 @@ def state():
             "mealId": r["meal_id"], "source": r["source"], "kcal": r["kcal"], "protein": r["protein"],
             "carbs": r["carbs"], "fat": r["fat"], "cost": r["cost"],
         })
-    return jsonify(email=u["email"], profile=profile, goals=goals, log=log,
+    return jsonify(email=u["email"], profile=profile, goals=goals, log=log, streak=streak_out(u),
                    favorites=store.get_favorites(g.uid),
                    meals=[meal_out(m) for m in store.get_meals()],
                    foods=[food_out(f) for f in store.get_foods()])
+
+
+def streak_out(u, today=None):
+    """רצף הכניסות. כש-today נתון, רצף שנקטע (לא נכנסו אתמול ולא היום) מוחזר כ-0."""
+    count, last = u.get("login_streak") or 0, u.get("last_login_date")
+    if today and last and (today - Date.fromisoformat(str(last))).days > 1:
+        count = 0
+    return {"current": count, "best": u.get("best_streak") or 0}
+
+
+@app.post("/api/checkin")
+@login_required
+def checkin():
+    """רושם כניסה יומית. התאריך הוא התאריך המקומי של המשתמש, כמו ביומן האכילה."""
+    raw = body().get("date")
+    try:
+        today = Date.fromisoformat(raw) if isinstance(raw, str) else None
+    except ValueError:
+        today = None
+    # תאריך מקומי יכול להיות רחוק לכל היותר יום אחד מהתאריך ב-UTC
+    if not today or abs((today - datetime.now(timezone.utc).date()).days) > 1:
+        raise BadRequest("תאריך לא תקין")
+    u = g.user
+    last = Date.fromisoformat(str(u["last_login_date"])) if u.get("last_login_date") else None
+    advanced = last is None or today > last
+    if advanced:
+        count = (u.get("login_streak") or 0) + 1 if last and (today - last).days == 1 else 1
+        best = max(u.get("best_streak") or 0, count)
+        store.save_streak(g.uid, count, best, today.isoformat())
+        u = dict(u, login_streak=count, best_streak=best, last_login_date=today.isoformat())
+    return jsonify(advanced=advanced, **streak_out(u, today))
 
 
 @app.put("/api/profile")

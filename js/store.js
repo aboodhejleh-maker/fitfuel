@@ -3,7 +3,9 @@
 var Store = (function () {
   var s;
 
-  function clear() { s = { user: null, profile: null, goals: null, log: {}, favorites: [] }; }
+  function clear() {
+    s = { user: null, profile: null, goals: null, log: {}, favorites: [], streak: { current: 0, best: 0 }, checkedDate: null };
+  }
   clear();
 
   function api(method, url, body) {
@@ -20,12 +22,25 @@ var Store = (function () {
   // טוען את מצב המשתמש המחובר (ואת מאגר הארוחות והמזונות). ללא התחברות: user נשאר null.
   function init() {
     return api('GET', '/api/state').then(function (j) {
-      s = { user: j.email, profile: j.profile, goals: j.goals, log: j.log || {}, favorites: j.favorites || [] };
+      s = { user: j.email, profile: j.profile, goals: j.goals, log: j.log || {}, favorites: j.favorites || [],
+        streak: j.streak || { current: 0, best: 0 }, checkedDate: null };
       MEALS = j.meals; FOODS = j.foods;
+      return checkin();
     }, function (e) {
       if (e.status !== 401) throw e;
       clear();
     });
+  }
+
+  // רושם כניסה יומית ומעדכן את רצף הכניסות. מחזיר true אם נוסף עכשיו יום לרצף קיים.
+  // כישלון כאן לא מפיל את הטעינה: נשאר הרצף שהגיע מהשרת.
+  function checkin() {
+    var today = Nutrition.dateKey();
+    return api('POST', '/api/checkin', { date: today }).then(function (j) {
+      s.streak = { current: j.current, best: j.best };
+      s.checkedDate = today;
+      return j.advanced && j.current > 1;
+    }, function () { return false; });
   }
 
   // שמירה ברקע. אם נכשלה, מודיעים וטוענים מחדש מהשרת כדי שהמסך לא יציג נתון שלא נשמר.
@@ -42,8 +57,11 @@ var Store = (function () {
     get goals() { return s.goals; },
     get favorites() { return s.favorites; },
     get log() { return s.log; },
+    get streak() { return s.streak; },
+    get checkedDate() { return s.checkedDate; },
 
     init: init,
+    checkin: checkin,
     login: function (email, password) {
       return api('POST', '/api/auth/login', { email: email, password: password }).then(init);
     },
@@ -85,7 +103,7 @@ var Store = (function () {
 
     // מוחק פרופיל, יעדים ויומן מהחשבון (החשבון עצמו נשאר)
     reset: function () {
-      s.profile = null; s.goals = null; s.log = {}; s.favorites = [];
+      s.profile = null; s.goals = null; s.log = {}; s.favorites = []; s.streak = { current: 1, best: 1 };
       push('DELETE', '/api/account/data');
     }
   };

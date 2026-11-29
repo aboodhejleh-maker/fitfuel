@@ -46,6 +46,7 @@ python -m venv .venv
 | --- | --- |
 | `POST /api/auth/register`, `/login`, `/logout` | הרשמה, כניסה ויציאה |
 | `GET /api/state` | פרופיל, יעדים, יומן, מועדפים ומאגר הארוחות והמזונות |
+| `POST /api/checkin` | רישום כניסה יומית ועדכון רצף הכניסות |
 | `PUT /api/profile` | שמירת פרופיל ו/או יעדים |
 | `POST /api/log`, `DELETE /api/log/<id>` | הוספה ומחיקה של רשומה ביומן |
 | `PUT /api/favorites/<meal_id>` | סימון ארוחה כמועדפת |

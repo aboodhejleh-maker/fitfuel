@@ -32,9 +32,10 @@
         if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return App.toast('כתובת האימייל לא תקינה', true);
         if (password.length < 8) return App.toast('הסיסמה צריכה להכיל לפחות 8 תווים', true);
         st.busy = true;
-        Store[st.mode](email, password).then(function () {
+        Store[st.mode](email, password).then(function (grew) {
           st = { mode: 'login', busy: false };
           App.go('#/dashboard');
+          App.streakToast(grew);
         }, function (err) {
           st.busy = false;
           App.toast(err.message, true);

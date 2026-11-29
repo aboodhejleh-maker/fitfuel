@@ -25,9 +25,9 @@ var App = (function () {
         '<div class="flex flex-col"><span class="font-headline-sm text-headline-sm text-primary tracking-tight leading-tight" dir="ltr">FitFuel</span>' +
         '<span class="font-label-macro text-label-macro text-on-surface-variant font-normal">תזונת סטודנט חכמה</span></div></div>';
     }
-    var streak = Store.profile ? Nutrition.streak() : 0;
+    var streak = Store.profile ? Store.streak.current : 0;
     var pill = streak > 0
-      ? '<div class="flex items-center gap-1 bg-surface-container-high/80 px-2.5 py-1 rounded-full" title="ימי תיעוד רצופים">' +
+      ? '<div class="flex items-center gap-1 bg-surface-container-high/80 px-2.5 py-1 rounded-full" title="רצף כניסות יומי">' +
         '<span class="font-label-macro text-label-macro text-secondary">' + streak + (streak === 1 ? ' יום' : ' ימים') + '</span><span class="text-xs">🔥</span></div>'
       : '';
     hdr.innerHTML = '<div class="h-16 px-margin max-w-md mx-auto flex items-center justify-between">' + inner + pill + '</div>';
@@ -81,10 +81,18 @@ var App = (function () {
   // המסך הראשון מוצג רק אחרי שמצב המשתמש נטען מהשרת
   var ready = false;
   root.innerHTML = '<p class="text-center text-on-surface-variant mt-16">טוען…</p>';
-  Store.init().then(function () { ready = true; render(); }, function () {
+  function streakToast(grew) {
+    if (grew && Store.profile) toast('רצף כניסות: ' + Store.streak.current + ' ימים ברצף 🔥');
+  }
+  // האפליקציה נשארה פתוחה מעבר לחצות: רושמים את היום החדש כשחוזרים אליה
+  document.addEventListener('visibilitychange', function () {
+    if (!ready || document.hidden || !Store.user || Store.checkedDate === Nutrition.dateKey()) return;
+    Store.checkin().then(function (grew) { render(); streakToast(grew); });
+  });
+  Store.init().then(function (grew) { ready = true; render(); streakToast(grew); }, function () {
     root.innerHTML = '<div class="text-center mt-16 flex flex-col gap-3"><p class="text-on-surface">לא הצלחנו להתחבר לשרת.</p>' +
       '<button type="button" onclick="location.reload()" class="' + UI.BTN_GHOST + '">ניסיון נוסף</button></div>';
   });
 
-  return { render: render, go: go, toast: toast };
+  return { render: render, go: go, toast: toast, streakToast: streakToast };
 })();

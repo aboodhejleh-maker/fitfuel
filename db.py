@@ -36,7 +36,8 @@ LOCAL_SCHEMA = """
 create table if not exists profiles (
   id text primary key, email text unique not null, password_hash text not null,
   name text, sex text, age integer, height_cm real, weight_kg real, goal text,
-  calorie_target integer, protein_target integer, carbs_target integer, fat_target integer, daily_budget integer
+  calorie_target integer, protein_target integer, carbs_target integer, fat_target integer, daily_budget integer,
+  login_streak integer, best_streak integer, last_login_date text
 );
 create table if not exists foods (
   id integer primary key autoincrement, name text not null,
@@ -64,6 +65,11 @@ class LocalStore:
         self.path = path
         with self._db() as db:
             db.executescript(LOCAL_SCHEMA)
+            # קובצי local.db שנוצרו לפני רצף הכניסות: מוסיפים את העמודות החסרות
+            have = {r["name"] for r in db.execute("pragma table_info(profiles)")}
+            for col, kind in (("login_streak", "integer"), ("best_streak", "integer"), ("last_login_date", "text")):
+                if col not in have:
+                    db.execute(f"alter table profiles add column {col} {kind}")
 
     @contextmanager
     def _db(self):
@@ -112,6 +118,10 @@ class LocalStore:
             sets = ", ".join(f"{k} = ?" for k in fields)
             self._run(f"update profiles set {sets} where id = ?", (*fields.values(), uid))
 
+    def save_streak(self, uid, count, best, date):
+        self._run("update profiles set login_streak = ?, best_streak = ?, last_login_date = ? where id = ?",
+                  (count, best, date, uid))
+
     def get_logs(self, uid):
         return self._all("select * from daily_logs where user_id = ? order by log_date, created_at, rowid", (uid,))
 
@@ -140,7 +150,8 @@ class LocalStore:
         with self._db() as db:
             db.execute("delete from daily_logs where user_id = ?", (uid,))
             db.execute("delete from favorites where user_id = ?", (uid,))
-            db.execute(f"update profiles set {', '.join(c + ' = null' for c in PROFILE_COLS)} where id = ?", (uid,))
+            db.execute(f"update profiles set {', '.join(c + ' = null' for c in PROFILE_COLS)},"
+                       " login_streak = 1, best_streak = 1 where id = ?", (uid,))
 
     def get_meals(self):
         rows = self._all("select * from meals order by sort_order")
@@ -208,6 +219,10 @@ class SupabaseStore:
         if fields:
             self._t("profiles").update(fields).eq("id", uid).execute()
 
+    def save_streak(self, uid, count, best, date):
+        self._t("profiles").update(
+            {"login_streak": count, "best_streak": best, "last_login_date": date}).eq("id", uid).execute()
+
     def get_logs(self, uid):
         return (self._t("daily_logs").select("*").eq("user_id", uid)
                 .order("log_date").order("created_at").limit(5000).execute().data)
@@ -235,7 +250,8 @@ class SupabaseStore:
     def reset_user(self, uid):
         self._t("daily_logs").delete().eq("user_id", uid).execute()
         self._t("favorites").delete().eq("user_id", uid).execute()
-        self._t("profiles").update({c: None for c in PROFILE_COLS}).eq("id", uid).execute()
+        self._t("profiles").update(
+            dict({c: None for c in PROFILE_COLS}, login_streak=1, best_streak=1)).eq("id", uid).execute()
 
     def get_meals(self):
         return self._t("meals").select("*").order("sort_order").execute().data

@@ -16,8 +16,16 @@ create table if not exists profiles (
   protein_target integer,
   carbs_target integer,
   fat_target integer,
-  daily_budget integer
+  daily_budget integer,
+  -- רצף כניסות יומי: מספר הימים הרצופים, השיא, והיום האחרון שבו המשתמש נכנס
+  login_streak integer,
+  best_streak integer,
+  last_login_date date
 );
+-- למסד שנוצר לפני הוספת רצף הכניסות
+alter table profiles add column if not exists login_streak integer;
+alter table profiles add column if not exists best_streak integer;
+alter table profiles add column if not exists last_login_date date;
 
 -- מזונות בסיסיים: ערכים ל-100 גרם, ויחידת הגשה נוחה (לא חובה).
 create table if not exists foods (
